@@ -1,0 +1,446 @@
+{
+  "_meta": {
+    "source": "Google Places API (New) Table A, Food and Drink section, doc last updated 2026-03-31",
+    "purpose": "Cuisine adjacency + venue-format config for restaurant competitor comparability filter",
+    "maintenance": "Re-diff against Table A source doc when Google ships new types; unassigned types fall back to venue_format/price/service-style only until triaged",
+    "status": "first-pass, needs human review before production use"
+  },
+  "cuisine_families": {
+    "italian": [
+      "italian_restaurant",
+      "pizza_delivery",
+      "pizza_restaurant"
+    ],
+    "french_bistro": [
+      "bistro",
+      "french_restaurant"
+    ],
+    "alpine_european": [
+      "austrian_restaurant",
+      "bavarian_restaurant",
+      "fondue_restaurant",
+      "german_restaurant",
+      "swiss_restaurant"
+    ],
+    "iberian": [
+      "basque_restaurant",
+      "portuguese_restaurant",
+      "spanish_restaurant",
+      "tapas_restaurant"
+    ],
+    "british_isles": [
+      "british_restaurant",
+      "fish_and_chips_restaurant",
+      "irish_pub",
+      "irish_restaurant"
+    ],
+    "benelux_scandinavian": [
+      "belgian_restaurant",
+      "danish_restaurant",
+      "dutch_restaurant",
+      "scandinavian_restaurant"
+    ],
+    "eastern_european": [
+      "croatian_restaurant",
+      "czech_restaurant",
+      "eastern_european_restaurant",
+      "hungarian_restaurant",
+      "polish_restaurant",
+      "romanian_restaurant",
+      "russian_restaurant",
+      "ukrainian_restaurant"
+    ],
+    "greek": [
+      "greek_restaurant"
+    ],
+    "middle_eastern_mediterranean": [
+      "falafel_restaurant",
+      "gyro_restaurant",
+      "hookah_bar",
+      "israeli_restaurant",
+      "kebab_shop",
+      "lebanese_restaurant",
+      "mediterranean_restaurant",
+      "middle_eastern_restaurant",
+      "moroccan_restaurant",
+      "persian_restaurant",
+      "shawarma_restaurant",
+      "turkish_restaurant"
+    ],
+    "african": [
+      "african_restaurant",
+      "ethiopian_restaurant"
+    ],
+    "chinese": [
+      "cantonese_restaurant",
+      "chinese_noodle_restaurant",
+      "chinese_restaurant",
+      "dim_sum_restaurant",
+      "dumpling_restaurant",
+      "hot_pot_restaurant",
+      "mongolian_barbecue_restaurant",
+      "taiwanese_restaurant"
+    ],
+    "japanese": [
+      "japanese_curry_restaurant",
+      "japanese_izakaya_restaurant",
+      "japanese_restaurant",
+      "ramen_restaurant",
+      "sushi_restaurant",
+      "tonkatsu_restaurant",
+      "yakiniku_restaurant",
+      "yakitori_restaurant"
+    ],
+    "korean": [
+      "korean_barbecue_restaurant",
+      "korean_restaurant"
+    ],
+    "southeast_asian": [
+      "burmese_restaurant",
+      "cambodian_restaurant",
+      "filipino_restaurant",
+      "indonesian_restaurant",
+      "malaysian_restaurant",
+      "noodle_shop",
+      "thai_restaurant",
+      "vietnamese_restaurant"
+    ],
+    "south_asian": [
+      "afghani_restaurant",
+      "bangladeshi_restaurant",
+      "indian_restaurant",
+      "north_indian_restaurant",
+      "pakistani_restaurant",
+      "south_indian_restaurant",
+      "sri_lankan_restaurant",
+      "tibetan_restaurant"
+    ],
+    "mexican_tex_mex": [
+      "burrito_restaurant",
+      "mexican_restaurant",
+      "southwestern_us_restaurant",
+      "taco_restaurant",
+      "tex_mex_restaurant"
+    ],
+    "latin_american_caribbean": [
+      "argentinian_restaurant",
+      "brazilian_restaurant",
+      "caribbean_restaurant",
+      "chilean_restaurant",
+      "colombian_restaurant",
+      "cuban_restaurant",
+      "latin_american_restaurant",
+      "peruvian_restaurant",
+      "south_american_restaurant"
+    ],
+    "american_regional": [
+      "american_restaurant",
+      "australian_restaurant",
+      "cajun_restaurant",
+      "californian_restaurant",
+      "hawaiian_restaurant",
+      "soul_food_restaurant"
+    ],
+    "steak_seafood": [
+      "oyster_bar_restaurant",
+      "seafood_restaurant",
+      "steak_house"
+    ],
+    "burgers_hotdogs_chicken": [
+      "chicken_restaurant",
+      "chicken_wings_restaurant",
+      "hamburger_restaurant",
+      "hot_dog_restaurant",
+      "hot_dog_stand"
+    ],
+    "deli_sandwich": [
+      "bagel_shop",
+      "deli",
+      "sandwich_shop"
+    ],
+    "pan_asian_generic": [
+      "asian_fusion_restaurant",
+      "asian_restaurant"
+    ]
+  },
+  "cuisine_family_adjacency": {
+    "italian": [
+      "french_bistro",
+      "greek",
+      "iberian",
+      "middle_eastern_mediterranean"
+    ],
+    "french_bistro": [
+      "alpine_european",
+      "iberian",
+      "italian"
+    ],
+    "alpine_european": [
+      "eastern_european",
+      "french_bistro"
+    ],
+    "iberian": [
+      "french_bistro",
+      "italian",
+      "middle_eastern_mediterranean"
+    ],
+    "british_isles": [
+      "steak_seafood"
+    ],
+    "benelux_scandinavian": [
+      "eastern_european"
+    ],
+    "eastern_european": [
+      "alpine_european",
+      "benelux_scandinavian",
+      "deli_sandwich"
+    ],
+    "greek": [
+      "italian",
+      "middle_eastern_mediterranean"
+    ],
+    "middle_eastern_mediterranean": [
+      "african",
+      "greek",
+      "iberian",
+      "italian",
+      "south_asian"
+    ],
+    "african": [
+      "latin_american_caribbean",
+      "middle_eastern_mediterranean"
+    ],
+    "chinese": [
+      "japanese",
+      "korean",
+      "pan_asian_generic",
+      "southeast_asian"
+    ],
+    "japanese": [
+      "chinese",
+      "korean",
+      "pan_asian_generic"
+    ],
+    "korean": [
+      "chinese",
+      "japanese",
+      "pan_asian_generic"
+    ],
+    "southeast_asian": [
+      "chinese",
+      "pan_asian_generic",
+      "south_asian"
+    ],
+    "south_asian": [
+      "middle_eastern_mediterranean",
+      "southeast_asian"
+    ],
+    "mexican_tex_mex": [
+      "american_regional",
+      "latin_american_caribbean"
+    ],
+    "latin_american_caribbean": [
+      "african",
+      "mexican_tex_mex"
+    ],
+    "american_regional": [
+      "burgers_hotdogs_chicken",
+      "deli_sandwich",
+      "mexican_tex_mex",
+      "steak_seafood"
+    ],
+    "steak_seafood": [
+      "american_regional",
+      "british_isles"
+    ],
+    "burgers_hotdogs_chicken": [
+      "american_regional",
+      "deli_sandwich"
+    ],
+    "deli_sandwich": [
+      "american_regional",
+      "burgers_hotdogs_chicken",
+      "eastern_european"
+    ],
+    "pan_asian_generic": [
+      "chinese",
+      "japanese",
+      "korean",
+      "southeast_asian"
+    ]
+  },
+  "type_to_cuisine_family": {
+    "italian_restaurant": "italian",
+    "pizza_restaurant": "italian",
+    "pizza_delivery": "italian",
+    "french_restaurant": "french_bistro",
+    "bistro": "french_bistro",
+    "swiss_restaurant": "alpine_european",
+    "austrian_restaurant": "alpine_european",
+    "bavarian_restaurant": "alpine_european",
+    "german_restaurant": "alpine_european",
+    "fondue_restaurant": "alpine_european",
+    "spanish_restaurant": "iberian",
+    "basque_restaurant": "iberian",
+    "portuguese_restaurant": "iberian",
+    "tapas_restaurant": "iberian",
+    "british_restaurant": "british_isles",
+    "irish_restaurant": "british_isles",
+    "irish_pub": "british_isles",
+    "fish_and_chips_restaurant": "british_isles",
+    "belgian_restaurant": "benelux_scandinavian",
+    "dutch_restaurant": "benelux_scandinavian",
+    "scandinavian_restaurant": "benelux_scandinavian",
+    "danish_restaurant": "benelux_scandinavian",
+    "eastern_european_restaurant": "eastern_european",
+    "russian_restaurant": "eastern_european",
+    "polish_restaurant": "eastern_european",
+    "czech_restaurant": "eastern_european",
+    "hungarian_restaurant": "eastern_european",
+    "croatian_restaurant": "eastern_european",
+    "romanian_restaurant": "eastern_european",
+    "ukrainian_restaurant": "eastern_european",
+    "greek_restaurant": "greek",
+    "mediterranean_restaurant": "middle_eastern_mediterranean",
+    "middle_eastern_restaurant": "middle_eastern_mediterranean",
+    "lebanese_restaurant": "middle_eastern_mediterranean",
+    "turkish_restaurant": "middle_eastern_mediterranean",
+    "persian_restaurant": "middle_eastern_mediterranean",
+    "israeli_restaurant": "middle_eastern_mediterranean",
+    "falafel_restaurant": "middle_eastern_mediterranean",
+    "shawarma_restaurant": "middle_eastern_mediterranean",
+    "kebab_shop": "middle_eastern_mediterranean",
+    "gyro_restaurant": "middle_eastern_mediterranean",
+    "moroccan_restaurant": "middle_eastern_mediterranean",
+    "hookah_bar": "middle_eastern_mediterranean",
+    "african_restaurant": "african",
+    "ethiopian_restaurant": "african",
+    "chinese_restaurant": "chinese",
+    "cantonese_restaurant": "chinese",
+    "chinese_noodle_restaurant": "chinese",
+    "dim_sum_restaurant": "chinese",
+    "dumpling_restaurant": "chinese",
+    "hot_pot_restaurant": "chinese",
+    "mongolian_barbecue_restaurant": "chinese",
+    "taiwanese_restaurant": "chinese",
+    "japanese_restaurant": "japanese",
+    "sushi_restaurant": "japanese",
+    "ramen_restaurant": "japanese",
+    "japanese_curry_restaurant": "japanese",
+    "japanese_izakaya_restaurant": "japanese",
+    "tonkatsu_restaurant": "japanese",
+    "yakiniku_restaurant": "japanese",
+    "yakitori_restaurant": "japanese",
+    "korean_restaurant": "korean",
+    "korean_barbecue_restaurant": "korean",
+    "thai_restaurant": "southeast_asian",
+    "vietnamese_restaurant": "southeast_asian",
+    "indonesian_restaurant": "southeast_asian",
+    "malaysian_restaurant": "southeast_asian",
+    "filipino_restaurant": "southeast_asian",
+    "burmese_restaurant": "southeast_asian",
+    "cambodian_restaurant": "southeast_asian",
+    "noodle_shop": "southeast_asian",
+    "indian_restaurant": "south_asian",
+    "north_indian_restaurant": "south_asian",
+    "south_indian_restaurant": "south_asian",
+    "pakistani_restaurant": "south_asian",
+    "bangladeshi_restaurant": "south_asian",
+    "sri_lankan_restaurant": "south_asian",
+    "afghani_restaurant": "south_asian",
+    "tibetan_restaurant": "south_asian",
+    "mexican_restaurant": "mexican_tex_mex",
+    "tex_mex_restaurant": "mexican_tex_mex",
+    "taco_restaurant": "mexican_tex_mex",
+    "burrito_restaurant": "mexican_tex_mex",
+    "southwestern_us_restaurant": "mexican_tex_mex",
+    "latin_american_restaurant": "latin_american_caribbean",
+    "south_american_restaurant": "latin_american_caribbean",
+    "brazilian_restaurant": "latin_american_caribbean",
+    "argentinian_restaurant": "latin_american_caribbean",
+    "peruvian_restaurant": "latin_american_caribbean",
+    "colombian_restaurant": "latin_american_caribbean",
+    "chilean_restaurant": "latin_american_caribbean",
+    "cuban_restaurant": "latin_american_caribbean",
+    "caribbean_restaurant": "latin_american_caribbean",
+    "american_restaurant": "american_regional",
+    "cajun_restaurant": "american_regional",
+    "soul_food_restaurant": "american_regional",
+    "hawaiian_restaurant": "american_regional",
+    "californian_restaurant": "american_regional",
+    "australian_restaurant": "american_regional",
+    "steak_house": "steak_seafood",
+    "seafood_restaurant": "steak_seafood",
+    "oyster_bar_restaurant": "steak_seafood",
+    "hamburger_restaurant": "burgers_hotdogs_chicken",
+    "hot_dog_restaurant": "burgers_hotdogs_chicken",
+    "hot_dog_stand": "burgers_hotdogs_chicken",
+    "chicken_restaurant": "burgers_hotdogs_chicken",
+    "chicken_wings_restaurant": "burgers_hotdogs_chicken",
+    "deli": "deli_sandwich",
+    "sandwich_shop": "deli_sandwich",
+    "bagel_shop": "deli_sandwich",
+    "asian_restaurant": "pan_asian_generic",
+    "asian_fusion_restaurant": "pan_asian_generic"
+  },
+  "venue_format_by_type": {
+    "fine_dining_restaurant": "fine_dining",
+    "restaurant": "sit_down_casual",
+    "family_restaurant": "sit_down_casual",
+    "diner": "sit_down_casual",
+    "breakfast_restaurant": "sit_down_casual",
+    "brunch_restaurant": "sit_down_casual",
+    "soup_restaurant": "sit_down_casual",
+    "salad_shop": "fast_casual",
+    "snack_bar": "fast_casual",
+    "fast_food_restaurant": "fast_casual",
+    "meal_takeaway": "fast_casual",
+    "meal_delivery": "fast_casual",
+    "food_court": "food_hall",
+    "buffet_restaurant": "buffet",
+    "cafeteria": "buffet",
+    "bar": "bar_nightlife",
+    "bar_and_grill": "bar_nightlife",
+    "gastropub": "bar_nightlife",
+    "pub": "bar_nightlife",
+    "sports_bar": "bar_nightlife",
+    "cocktail_bar": "bar_nightlife",
+    "wine_bar": "bar_nightlife",
+    "lounge_bar": "bar_nightlife",
+    "beer_garden": "bar_nightlife",
+    "brewery": "bar_nightlife",
+    "brewpub": "bar_nightlife",
+    "winery": "bar_nightlife",
+    "cafe": "cafe_bakery",
+    "coffee_shop": "cafe_bakery",
+    "coffee_stand": "cafe_bakery",
+    "coffee_roastery": "cafe_bakery",
+    "bakery": "cafe_bakery",
+    "pastry_shop": "cafe_bakery",
+    "cake_shop": "cafe_bakery",
+    "dessert_restaurant": "cafe_bakery",
+    "dessert_shop": "cafe_bakery",
+    "ice_cream_shop": "cafe_bakery",
+    "acai_shop": "cafe_bakery",
+    "juice_shop": "cafe_bakery",
+    "tea_house": "cafe_bakery",
+    "candy_store": "cafe_bakery",
+    "chocolate_shop": "cafe_bakery",
+    "chocolate_factory": "cafe_bakery",
+    "confectionery": "cafe_bakery",
+    "cat_cafe": "cafe_bakery",
+    "dog_cafe": "cafe_bakery",
+    "donut_shop": "cafe_bakery",
+    "european_restaurant": "sit_down_casual",
+    "fusion_restaurant": "sit_down_casual",
+    "western_restaurant": "sit_down_casual",
+    "barbecue_restaurant": "sit_down_casual",
+    "hookah_bar": "bar_nightlife"
+  },
+  "dietary_tag_by_type": {
+    "vegan_restaurant": "vegan",
+    "vegetarian_restaurant": "vegetarian",
+    "halal_restaurant": "halal"
+  },
+  "unassigned_types_needing_triage": []
+}

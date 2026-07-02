@@ -255,49 +255,31 @@ export async function POST(request: Request) {
   }
 
   // 8. Voice profile — own account only, only if captions were available.
-  // voice_profiles has no unique constraint on business_id in the current
-  // schema (the CREATE TABLE in the instructions doesn't declare one), so
-  // .upsert(..., { onConflict: 'business_id' }) fails with 42P10. Using the
-  // same app-layer select-then-update-or-insert pattern already established
-  // in discover/route.ts's upsertBusiness() instead.
-  // TODO: flag to developer — add `unique(business_id)` to voice_profiles if
-  // a real DB-level upsert is preferred here.
+  // voice_profiles now has a unique(business_id) constraint (added directly
+  // in Supabase), so a real DB-level upsert replaces the earlier app-layer
+  // select-then-update-or-insert workaround.
   let voiceProfileUpdated = false
   if (ownCaptions) {
     const profile = extractVoiceProfile(ownCaptions)
 
-    const { data: existingProfile, error: selectError } = await supabase
+    const { error: upsertError } = await supabase
       .from('voice_profiles')
-      .select('id')
-      .eq('business_id', businessId)
-      .maybeSingle()
-
-    if (!selectError) {
-      const profileRow = {
-        generated_at: new Date().toISOString(),
-        avg_caption_length: profile.avg_caption_length,
-        exclamation_density: profile.exclamation_density,
-        emoji_density: profile.emoji_density,
-        pov: profile.pov,
-        recurring_themes: profile.recurring_themes,
-        hashtag_patterns: profile.hashtag_patterns,
-        emoji_usage: profile.emoji_usage,
-        cta_patterns: profile.cta_patterns,
-      }
-
-      if (existingProfile) {
-        const { error: updateError } = await supabase
-          .from('voice_profiles')
-          .update(profileRow)
-          .eq('id', existingProfile.id)
-        voiceProfileUpdated = !updateError
-      } else {
-        const { error: insertError } = await supabase
-          .from('voice_profiles')
-          .insert({ business_id: businessId, ...profileRow })
-        voiceProfileUpdated = !insertError
-      }
-    }
+      .upsert(
+        {
+          business_id: businessId,
+          generated_at: new Date().toISOString(),
+          avg_caption_length: profile.avg_caption_length,
+          exclamation_density: profile.exclamation_density,
+          emoji_density: profile.emoji_density,
+          pov: profile.pov,
+          recurring_themes: profile.recurring_themes,
+          hashtag_patterns: profile.hashtag_patterns,
+          emoji_usage: profile.emoji_usage,
+          cta_patterns: profile.cta_patterns,
+        },
+        { onConflict: 'business_id' }
+      )
+    voiceProfileUpdated = !upsertError
   }
 
   const responseBody = {

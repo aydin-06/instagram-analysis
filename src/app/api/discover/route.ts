@@ -1,7 +1,14 @@
 import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import { filterAndRankCompetitors } from '@/lib/competitors'
+import { parseInstagramHandleFromUrl } from '@/lib/instagramHandle'
+import { findInstagramHandleViaSerpApi } from '@/lib/serpapi'
 import { Business, Competitor, DiscoverResponse, PlacesResult } from '@/types'
+
+// Caps simultaneous handle-discovery chains (website-scrape + SerpAPI
+// fallback) for competitors — matches scrape/route.ts's CONCURRENCY_LIMIT for
+// consistency across the codebase's two concurrency-capped call sites.
+const COMPETITOR_HANDLE_DISCOVERY_CONCURRENCY_LIMIT = 5
 
 const PLACES_FIELD_MASK = [
   'places.id',
@@ -77,10 +84,9 @@ async function searchPlacesText(textQuery: string): Promise<PlacesResult[]> {
   return data?.places ?? []
 }
 
-// Best-effort discovery of an Instagram handle from the target's website.
+// Best-effort discovery of an Instagram handle from a business's website.
 // Not a hard requirement — any failure (no website, unreachable, no link found)
-// just leaves instagram_handle null. SerpAPI fallback is out of scope here per
-// the instructions doc; that's handled later by /api/scrape.
+// just leaves instagram_handle null.
 async function discoverInstagramHandle(websiteUri: string | undefined): Promise<string | null> {
   if (!websiteUri) return null
 
@@ -92,21 +98,58 @@ async function discoverInstagramHandle(websiteUri: string | undefined): Promise<
     if (!response.ok) return null
 
     const html = await response.text()
-    const match = html.match(/https?:\/\/(?:www\.)?instagram\.com\/([a-zA-Z0-9._]+)/i)
-    if (!match) return null
-
-    const handle = match[1].replace(/\/$/, '')
-    // Filter out generic Instagram paths that show up in nav/share widgets and
-    // aren't actually account handles.
-    const nonHandlePaths = new Set(['explore', 'accounts', 'p', 'reel', 'reels', 'stories', 'direct'])
-    if (nonHandlePaths.has(handle.toLowerCase()) || handle.length === 0) return null
-
-    return handle
+    return parseInstagramHandleFromUrl(html)
   } catch {
     return null
   } finally {
     clearTimeout(timeout)
   }
+}
+
+// Website-scrape first (free), SerpAPI web search as a fallback for accounts
+// with no website on file or no discoverable Instagram link. Never throws —
+// a single business/competitor's discovery failing must never fail the
+// whole /api/discover request.
+async function discoverHandleWithFallback(
+  websiteUri: string | undefined,
+  searchQuery: string,
+  city: string
+): Promise<string | null> {
+  const viaWebsite = await discoverInstagramHandle(websiteUri)
+  if (viaWebsite) return viaWebsite
+
+  try {
+    return await findInstagramHandleViaSerpApi(searchQuery, { location: city })
+  } catch {
+    return null
+  }
+}
+
+// Runs async tasks with a concurrency cap, Promise.allSettled-style — a single
+// task failing never aborts the others, and no more than `limit` handle-lookup
+// chains are ever in flight at once.
+async function settleWithConcurrencyLimit<T>(
+  tasks: Array<() => Promise<T>>,
+  limit: number
+): Promise<PromiseSettledResult<T>[]> {
+  const results: PromiseSettledResult<T>[] = new Array(tasks.length)
+  let nextIndex = 0
+
+  async function worker() {
+    while (nextIndex < tasks.length) {
+      const current = nextIndex++
+      try {
+        const value = await tasks[current]()
+        results[current] = { status: 'fulfilled', value }
+      } catch (reason) {
+        results[current] = { status: 'rejected', reason }
+      }
+    }
+  }
+
+  const workerCount = Math.min(limit, tasks.length)
+  await Promise.all(Array.from({ length: workerCount }, () => worker()))
+  return results
 }
 
 // TODO: schema (Data Gathering Instructions.md) doesn't define a unique constraint
@@ -212,8 +255,23 @@ export async function POST(request: Request) {
   // 4. Filter and rank competitors
   const rankedCompetitors = filterAndRankCompetitors(targetPlace, candidatesExcludingSelf)
 
-  // 5. Best-effort Instagram handle discovery from the target's website
-  const instagramHandle = await discoverInstagramHandle(targetPlace.websiteUri)
+  // 5. Best-effort Instagram handle discovery for the target — skip entirely
+  // if a handle is already on file. Google Places' fuzzy match for an
+  // ambiguous/generic business name isn't guaranteed stable between calls
+  // (confirmed live: the same name+city resolved to a different real place on
+  // a later run), so re-discovering every time risks silently overwriting a
+  // correct existing handle with a wrong one — upsertBusiness's coalesce only
+  // guards against a *null* new value, not a *different* non-null one.
+  // Mirrors the same skip-if-known protection applied to competitors below.
+  const { data: existingBusinessForHandle } = await supabase
+    .from('businesses')
+    .select('instagram_handle')
+    .eq('name', name)
+    .eq('city', city)
+    .maybeSingle()
+
+  const instagramHandle = existingBusinessForHandle?.instagram_handle
+    ?? (await discoverHandleWithFallback(targetPlace.websiteUri, `"${name}" ${city} Instagram`, city))
 
   // 6. Write business record (upsert by name + city)
   let business: Business
@@ -229,18 +287,57 @@ export async function POST(request: Request) {
   let competitors: Competitor[] = []
   if (rankedCompetitors.length > 0) {
     const seenPlaceIds = new Set<string>()
-    const rows = rankedCompetitors.flatMap(c => {
-      if (seenPlaceIds.has(c.id)) return []
+    const uniqueCompetitors = rankedCompetitors.filter(c => {
+      if (seenPlaceIds.has(c.id)) return false
       seenPlaceIds.add(c.id)
-      return [{
-        business_id: business.id,
-        place_id: c.id,
-        name: c.displayName.text,
-        instagram_handle: null,
-        price_level: normalizePriceLevel(c.priceLevel),
-        cuisine_type: c.primaryType ?? null,
-      }]
+      return true
     })
+
+    // 7a. Look up which of these competitors already have a stored handle —
+    // a real read failure here is treated as fatal (500), not best-effort:
+    // silently proceeding without this data risks nulling out a
+    // previously-discovered handle when the upsert below runs.
+    const { data: existingCompetitorRows, error: existingCompetitorsError } = await supabase
+      .from('competitors')
+      .select('place_id, instagram_handle')
+      .eq('business_id', business.id)
+
+    if (existingCompetitorsError) {
+      return errorResponse(500, `Failed to look up existing competitors: ${existingCompetitorsError.message}`)
+    }
+
+    const existingHandleByPlaceId = new Map<string, string | null>(
+      (existingCompetitorRows ?? []).map(r => [r.place_id, r.instagram_handle])
+    )
+
+    // 7b. Only attempt discovery for competitors that don't already have a
+    // handle on file — skips the network entirely for already-solved ones,
+    // saving cost and preventing a flaky re-run from regressing good data.
+    const competitorsNeedingDiscovery = uniqueCompetitors.filter(c => !existingHandleByPlaceId.get(c.id))
+
+    const discoveredHandles = await settleWithConcurrencyLimit(
+      competitorsNeedingDiscovery.map(c => () =>
+        discoverHandleWithFallback(c.websiteUri, `"${c.displayName.text}" ${city} Instagram`, city)
+      ),
+      COMPETITOR_HANDLE_DISCOVERY_CONCURRENCY_LIMIT
+    )
+
+    const newlyDiscoveredByPlaceId = new Map<string, string | null>()
+    competitorsNeedingDiscovery.forEach((c, i) => {
+      const result = discoveredHandles[i]
+      newlyDiscoveredByPlaceId.set(c.id, result.status === 'fulfilled' ? result.value : null)
+    })
+
+    // 7c. Build rows — newly discovered > existing on file > null. Mirrors
+    // the same coalesce idiom already used in upsertBusiness() above.
+    const rows = uniqueCompetitors.map(c => ({
+      business_id: business.id,
+      place_id: c.id,
+      name: c.displayName.text,
+      instagram_handle: newlyDiscoveredByPlaceId.get(c.id) ?? existingHandleByPlaceId.get(c.id) ?? null,
+      price_level: normalizePriceLevel(c.priceLevel),
+      cuisine_type: c.primaryType ?? null,
+    }))
 
     const { data, error } = await supabase
       .from('competitors')

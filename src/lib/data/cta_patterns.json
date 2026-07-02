@@ -1,0 +1,325 @@
+{
+  "link_in_bio": {
+    "description": "Directs followers to an external URL via the profile bio link",
+    "phrases": [
+      "link in bio",
+      "link in our bio",
+      "tap the link in bio",
+      "click the link in bio",
+      "check the link in our bio",
+      "link in profile",
+      "bio link",
+      "head to our bio",
+      "visit our bio",
+      "find the link in bio"
+    ]
+  },
+  "book_now": {
+    "description": "Encourages followers to make a reservation or booking",
+    "phrases": [
+      "book now",
+      "book a table",
+      "book your table",
+      "book online",
+      "reserve now",
+      "reserve a table",
+      "reserve your spot",
+      "make a reservation",
+      "reservations open",
+      "grab your reservation",
+      "secure your spot",
+      "call to reserve",
+      "reservations available",
+      "get your table"
+    ]
+  },
+  "order_now": {
+    "description": "Encourages followers to place a food or product order",
+    "phrases": [
+      "order now",
+      "order online",
+      "order today",
+      "order through",
+      "place your order",
+      "available for order",
+      "get it delivered",
+      "delivery available",
+      "order for pickup",
+      "order for delivery",
+      "available on",
+      "grab yours now",
+      "get yours today"
+    ]
+  },
+  "tag_a_friend": {
+    "description": "Asks followers to tag or mention someone else in the comments",
+    "phrases": [
+      "tag a friend",
+      "tag someone",
+      "tag your friend",
+      "tag who you'd bring",
+      "who would you bring",
+      "who would you come with",
+      "who would you take here",
+      "bring a friend",
+      "share with a friend",
+      "tag the person you'd",
+      "tag your person",
+      "who's coming with you",
+      "grab a friend"
+    ]
+  },
+  "dm_us": {
+    "description": "Directs followers to send a direct message",
+    "phrases": [
+      "dm us",
+      "send us a dm",
+      "direct message us",
+      "message us",
+      "slide into our dms",
+      "drop us a message",
+      "send us a message",
+      "reach out to us",
+      "shoot us a message",
+      "drop us a dm",
+      "hit us up",
+      "message us for"
+    ]
+  },
+  "comment_below": {
+    "description": "Prompts followers to leave a comment or share an opinion",
+    "phrases": [
+      "comment below",
+      "let us know in the comments",
+      "drop a comment",
+      "leave a comment",
+      "tell us in the comments",
+      "comment your",
+      "share your thoughts",
+      "comment with your",
+      "we want to hear from you",
+      "sound off below",
+      "drop your answer below",
+      "let us know your",
+      "what do you think",
+      "tell us below"
+    ]
+  },
+  "save_this": {
+    "description": "Asks followers to save or bookmark the post for later reference",
+    "phrases": [
+      "save this",
+      "save this post",
+      "bookmark this",
+      "save for later",
+      "don't forget to save",
+      "save this recipe",
+      "save this for later",
+      "tap save",
+      "hit save"
+    ]
+  },
+  "follow_us": {
+    "description": "Encourages followers to follow the account for more content",
+    "phrases": [
+      "follow us",
+      "follow our page",
+      "give us a follow",
+      "follow for more",
+      "follow along",
+      "stay tuned",
+      "follow to stay updated",
+      "don't forget to follow",
+      "follow us for"
+    ]
+  },
+  "tag_us": {
+    "description": "Encourages user-generated content by asking followers to tag the account in their own posts",
+    "phrases": [
+      "tag us",
+      "tag us in your photos",
+      "tag us in your post",
+      "use our hashtag",
+      "share your photos with us",
+      "we want to see",
+      "show us your",
+      "feature on our page",
+      "get featured",
+      "use the hashtag",
+      "share and tag us",
+      "snap a photo and tag"
+    ]
+  },
+  "visit_us": {
+    "description": "Invites followers to visit the physical location",
+    "phrases": [
+      "come visit",
+      "visit us",
+      "stop by",
+      "come see us",
+      "find us at",
+      "come in",
+      "doors open",
+      "join us",
+      "see you here",
+      "we're open",
+      "come on in",
+      "drop by",
+      "we'd love to see you",
+      "see you soon",
+      "open now",
+      "now open"
+    ]
+  },
+  "call_us": {
+    "description": "Directs followers to call the business directly",
+    "phrases": [
+      "call us",
+      "give us a call",
+      "call ahead",
+      "call to book",
+      "call for reservations",
+      "phone us",
+      "give us a ring",
+      "call now"
+    ]
+  },
+  "limited_offer": {
+    "description": "Creates urgency through scarcity or time-limited availability",
+    "phrases": [
+      "limited time",
+      "today only",
+      "this week only",
+      "while supplies last",
+      "limited availability",
+      "don't miss out",
+      "only a few left",
+      "selling fast",
+      "last chance",
+      "ends soon",
+      "limited run",
+      "available while it lasts",
+      "for a limited time",
+      "this weekend only",
+      "one day only",
+      "selling out fast",
+      "hurry",
+      "act fast",
+      "don't wait"
+    ]
+  },
+  "giveaway": {
+    "description": "Promotes contests, giveaways, or prize-based engagement",
+    "phrases": [
+      "giveaway",
+      "enter to win",
+      "contest",
+      "win a",
+      "prize",
+      "enter now",
+      "you could win",
+      "free giveaway",
+      "winner announced",
+      "how to enter",
+      "rules below",
+      "open to"
+    ]
+  },
+  "new_item": {
+    "description": "Announces a new menu item, product, or offering",
+    "phrases": [
+      "new on the menu",
+      "introducing",
+      "just launched",
+      "now available",
+      "brand new",
+      "now on the menu",
+      "meet our new",
+      "new arrival",
+      "coming soon",
+      "just dropped",
+      "new this season",
+      "fresh addition",
+      "newest addition",
+      "just added",
+      "have you tried our new",
+      "say hello to",
+      "we're excited to introduce",
+      "making its debut"
+    ]
+  },
+  "share_this": {
+    "description": "Asks followers to share the post with their own audience",
+    "phrases": [
+      "share this",
+      "share with",
+      "spread the word",
+      "pass it on",
+      "share if you",
+      "repost this",
+      "share this post",
+      "help us spread the word",
+      "tell your friends"
+    ]
+  },
+  "ask_question": {
+    "description": "Poses a question to drive comment engagement and conversation",
+    "phrases": [
+      "which would you choose",
+      "which is your favorite",
+      "would you try",
+      "have you tried",
+      "what's your order",
+      "what would you get",
+      "which one are you",
+      "team",
+      "what's your go-to",
+      "do you prefer",
+      "hot take",
+      "unpopular opinion",
+      "settle the debate",
+      "question for you",
+      "tell us your favorite",
+      "what are you ordering"
+    ]
+  },
+  "special_event": {
+    "description": "Promotes a specific event, pop-up, or special occasion at the business",
+    "phrases": [
+      "join us for",
+      "special event",
+      "pop-up",
+      "live music",
+      "happy hour",
+      "brunch this",
+      "dinner event",
+      "tasting event",
+      "hosted by",
+      "event details",
+      "rsvp",
+      "save the date",
+      "mark your calendars",
+      "tickets available",
+      "free entry",
+      "open to all"
+    ]
+  },
+  "seasonal": {
+    "description": "References seasonal specials, holidays, or time-of-year relevance",
+    "phrases": [
+      "seasonal special",
+      "back for the season",
+      "holiday special",
+      "limited seasonal",
+      "fall menu",
+      "summer menu",
+      "winter special",
+      "spring menu",
+      "holiday menu",
+      "only available in",
+      "this season",
+      "seasonal favorite",
+      "seasonal offering"
+    ]
+  }
+}

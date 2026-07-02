@@ -18,9 +18,22 @@ const PLACES_FIELD_MASK = [
   'places.servesBrunch',
   'places.servesCocktails',
   'places.servesCoffee',
-  'places.servesTakeout',
   'places.servesVegetarianFood',
 ].join(',')
+
+const PRICE_LEVEL_MAPPING: Record<string, number> = {
+  PRICE_LEVEL_FREE: 0,
+  PRICE_LEVEL_INEXPENSIVE: 1,
+  PRICE_LEVEL_MODERATE: 2,
+  PRICE_LEVEL_EXPENSIVE: 3,
+  PRICE_LEVEL_VERY_EXPENSIVE: 4,
+}
+
+function normalizePriceLevel(value: unknown): number | null {
+  if (typeof value === 'number') return value
+  if (typeof value === 'string') return PRICE_LEVEL_MAPPING[value] ?? null
+  return null
+}
 
 interface DiscoverRequestBody {
   name?: unknown
@@ -211,24 +224,27 @@ export async function POST(request: Request) {
   }
 
   // 7. Write competitor records, linked by business_id
-  // TODO: schema has no unique constraint on (business_id, place_id), so re-running
-  // /api/discover for the same business will insert duplicate competitor rows.
-  // Flag for developer — monthly re-discovery cadence in the design doc (§3) will
-  // need this addressed before it runs unattended.
+  // This uses a DB-level unique constraint on (business_id, place_id) so repeated
+  // discovery runs don't create duplicate competitor rows.
   let competitors: Competitor[] = []
   if (rankedCompetitors.length > 0) {
-    const rows = rankedCompetitors.map(c => ({
-      business_id: business.id,
-      place_id: c.id,
-      name: c.displayName.text,
-      instagram_handle: null,
-      price_level: c.priceLevel ?? null,
-      cuisine_type: c.primaryType ?? null,
-    }))
+    const seenPlaceIds = new Set<string>()
+    const rows = rankedCompetitors.flatMap(c => {
+      if (seenPlaceIds.has(c.id)) return []
+      seenPlaceIds.add(c.id)
+      return [{
+        business_id: business.id,
+        place_id: c.id,
+        name: c.displayName.text,
+        instagram_handle: null,
+        price_level: normalizePriceLevel(c.priceLevel),
+        cuisine_type: c.primaryType ?? null,
+      }]
+    })
 
     const { data, error } = await supabase
       .from('competitors')
-      .insert(rows)
+      .upsert(rows, { onConflict: 'business_id,place_id' })
       .select()
 
     if (error) {

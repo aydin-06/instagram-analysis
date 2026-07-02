@@ -57,13 +57,17 @@ function actorUrl(actorId: string): string {
   return `https://api.apify.com/v2/acts/${encoded}/run-sync-get-dataset-items`
 }
 
-async function callApifyActor<T>(actorId: string, input: Record<string, unknown>): Promise<T[]> {
+async function callApifyActor<T>(
+  actorId: string,
+  input: Record<string, unknown>,
+  timeoutSeconds = 60
+): Promise<T[]> {
   const apiKey = process.env.APIFY_API_KEY
   if (!apiKey) {
     throw new ApifyError('APIFY_API_KEY is not configured')
   }
 
-  const url = `${actorUrl(actorId)}?token=${apiKey}&timeout=60&memory=256`
+  const url = `${actorUrl(actorId)}?token=${apiKey}&timeout=${timeoutSeconds}&memory=256`
 
   let response: Response
   try {
@@ -76,12 +80,17 @@ async function callApifyActor<T>(actorId: string, input: Record<string, unknown>
     throw new ApifyError(`Network error calling Apify actor "${actorId}": ${(err as Error).message}`)
   }
 
-  if (response.status === 408) {
-    throw new ApifyError(`Apify actor "${actorId}" timed out after 60s`, { isTimeout: true })
-  }
-
   if (!response.ok) {
     const body = await response.text().catch(() => '')
+    // Verified against a live timeout on the post-scraper actor: Apify's
+    // run-sync-get-dataset-items endpoint does not reliably return HTTP 408
+    // for a timed-out run — it returned 400 with a "TIMED-OUT" run status in
+    // the error body instead. The instructions assumed a clean 408; checking
+    // the body text as a fallback so the /api/scrape 504 mapping still works.
+    const isTimeout = response.status === 408 || /timed[\s-]?out/i.test(body)
+    if (isTimeout) {
+      throw new ApifyError(`Apify actor "${actorId}" timed out after ${timeoutSeconds}s`, { isTimeout: true })
+    }
     throw new ApifyError(`Apify actor "${actorId}" returned ${response.status}: ${body}`)
   }
 
@@ -125,11 +134,30 @@ export async function fetchProfile(handle: string): Promise<ScrapedProfile> {
   }
 }
 
+// The instructions spec a flat 60s timeout for all Apify calls. A live test
+// against the post actor with resultsLimit=30 ran ~62s and was killed as
+// TIMED-OUT — consistent with the instructions' own note that the post
+// scraper is "slower" than the profile scraper. Giving it more headroom here
+// rather than shrinking resultsLimit below the spec's "30 posts minimum."
+// TODO: confirm with developer whether 120s is an acceptable ceiling, or if
+// resultsLimit should be reduced instead to keep runs (and Apify cost) down.
+const POST_ACTOR_TIMEOUT_SECONDS = 120
+
 export async function fetchRecentPosts(handle: string, limit = 30): Promise<ScrapedPost[]> {
-  const results = await callApifyActor<ApifyPostResult>(POST_ACTOR_ID, {
-    directUrls: [`https://www.instagram.com/${handle}/`],
-    resultsLimit: limit,
-  })
+  // Verified against the live actor's input schema (GET .../builds/{buildId}):
+  // required field is "username" (array of handles/URLs), not "directUrls" as
+  // the instructions assumed. The instructions' assumed shape returned a real
+  // 400 "Field input.username is required" on a live test call.
+  // The actor also accepts multiple usernames in one array (true batching),
+  // but fetchRecentPosts's signature is per-handle per the spec, so only a
+  // single-element array is sent here.
+  // TODO: if actor-call volume becomes a cost concern, restructure to accept
+  // handle[] and batch multiple accounts into one "username" array per call.
+  const results = await callApifyActor<ApifyPostResult>(
+    POST_ACTOR_ID,
+    { username: [handle], resultsLimit: limit },
+    POST_ACTOR_TIMEOUT_SECONDS
+  )
 
   if (results.length === 0) {
     throw new ApifyError(`Apify post scraper returned no results for handle "${handle}"`)
